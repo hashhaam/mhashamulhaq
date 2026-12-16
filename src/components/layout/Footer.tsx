@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   BriefcaseBusiness,
+  Factory,
   MessageCircleMore,
   UserRound,
   type LucideIcon,
@@ -12,6 +13,7 @@ import { site } from "@/lib/site";
 
 const exploreIcons: Record<string, LucideIcon> = {
   "/projects": BriefcaseBusiness,
+  "/industries": Factory,
   "/about": UserRound,
   "/contact": MessageCircleMore,
 };

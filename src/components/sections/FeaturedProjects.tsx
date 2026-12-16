@@ -1,35 +1,48 @@
-import { Reveal } from "@/components/motion/Reveal";
-import { Container } from "@/components/ui/Container";
-import { Section } from "@/components/ui/Section";
-import { Button } from "@/components/ui/Button";
-import { ProjectsGrid } from "@/components/sections/ProjectsGrid";
+import Image from "next/image";
+import Link from "next/link";
+import { BriefcaseBusiness } from "lucide-react";
+import { HomeHeading, HomeLink } from "@/components/sections/HomeElements";
 import { featuredProjects, projectsContent } from "@/lib/data/projects";
+import { projectThumbnail } from "@/lib/portfolio-media";
 
 export function FeaturedProjects() {
+  const { featured, labels } = projectsContent;
   return (
-    <Section aria-label={projectsContent.featured.eyebrow} className="border-t border-line">
-      <Container>
-        <Reveal mode="inView">
-          <div className="mb-10 flex flex-col gap-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="mb-3 font-mono text-[12px] tracking-[0.08em] text-accent-text">
-                {projectsContent.featured.eyebrow}
-              </p>
-              <h2 className="max-w-xl font-display text-[clamp(32px,5vw,48px)] font-semibold leading-[1.08] tracking-[-0.03em]">
-                {projectsContent.featured.title}
-              </h2>
-              <p className="mt-4 max-w-2xl text-[16px] leading-7 text-muted">
-                {projectsContent.featured.description}
-              </p>
-            </div>
-            <Button href={projectsContent.featured.href} variant="outline">
-              {projectsContent.featured.cta} <span aria-hidden="true">{"→"}</span>
-            </Button>
-          </div>
-        </Reveal>
-
-        <ProjectsGrid projects={featuredProjects} />
-      </Container>
-    </Section>
+    <section id="work" className="section work" aria-labelledby="work-title">
+      <div className="site-frame">
+        <div className="work-heading">
+          <HomeHeading id="work-title" label={featured.eyebrow} title={featured.title} description={featured.description} />
+          <HomeLink href={featured.href} label={featured.cta} />
+        </div>
+        <div className="work-list">
+          {featuredProjects.map((project) => {
+            const href = `/projects/${project.slug}`;
+            const thumbnail = projectThumbnail(project);
+            return (
+              <article className="work-item" key={project.slug}>
+                <Link className="project-media" href={href} aria-label={`${labels.details} for ${project.title}`}>
+                  {thumbnail.pending ? (
+                    <span className="project-card-pending" aria-hidden="true">
+                      <span className="dim-orb"><BriefcaseBusiness size={26} /></span>
+                      <span className="project-card-pending-title">{project.title}</span>
+                    </span>
+                  ) : (
+                    <Image src={thumbnail.src} alt={thumbnail.alt} width={1600} height={1000}
+                      sizes="(max-width: 680px) 90vw, (max-width: 1350px) 51vw, 675px" />
+                  )}
+                </Link>
+                <div className="project-description" data-reveal="group">
+                  <p className="project-type frost">{labels.client}</p>
+                  <h3>{project.title}</h3>
+                  <p className="project-summary">{project.summary}</p>
+                  <p className="project-stack">{project.tags.slice(0, 3).join(" · ")}</p>
+                  <HomeLink className="case-link" href={href} label={labels.details} />
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
   );
 }

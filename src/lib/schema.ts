@@ -1,4 +1,5 @@
 import { projectsContent, type Project } from "@/lib/data/projects";
+import { career } from "@/lib/data/career";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -23,7 +24,8 @@ export function globalSchema() {
         description: site.seo.description,
         email: `mailto:${site.links.email}`,
         sameAs: [site.links.github, site.links.linkedin],
-        knowsAbout: [...site.stack],
+        knowsAbout: [...site.seo.schema.expertise, ...site.stack],
+        worksFor: { "@type": "Organization", name: career.current.company },
         address: {
           "@type": "PostalAddress",
           addressLocality: site.seo.schema.addressLocality,
@@ -31,7 +33,7 @@ export function globalSchema() {
         },
         alumniOf: {
           "@type": "EducationalOrganization",
-          name: site.seo.schema.alumniOf,
+          name: career.education.institution,
         },
       },
       {
@@ -66,7 +68,7 @@ function breadcrumbNode(items: readonly BreadcrumbItem[]) {
   };
 }
 
-export function projectPageSchema(project: Project) {
+export function projectPageSchema(project: Project, image?: string) {
   const path = `/projects/${project.slug}`;
   const relatedLinks = [project.github, project.live].filter(
     (link): link is string => Boolean(link),
@@ -81,7 +83,7 @@ export function projectPageSchema(project: Project) {
         name: project.title,
         description: project.summary,
         url: absoluteUrl(path),
-        image: absoluteUrl(project.image),
+        ...(image ? { image: absoluteUrl(image) } : {}),
         genre:
           project.type === "client"
             ? projectsContent.labels.client

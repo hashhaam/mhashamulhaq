@@ -5,10 +5,10 @@ type Variant = "solid" | "outline" | "ghost";
 type Size = "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-[9px] font-mono border border-transparent transition-colors duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 min-h-11 rounded-full font-body border border-transparent transition-colors duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60";
 
 const variants: Record<Variant, string> = {
-  solid: "bg-accent text-accent-ink font-medium hover:bg-accent-hover",
+  solid: "bg-accent text-accent-ink font-semibold hover:bg-accent-hover",
   outline: "border-line-2 text-text hover:border-accent-text hover:text-accent-text",
   ghost: "text-muted hover:text-text",
 };
