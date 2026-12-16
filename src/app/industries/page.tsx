@@ -8,8 +8,7 @@ import { PageIntro } from "@/components/sections/PageIntro";
 import { Button } from "@/components/ui/Button";
 import { IndustryIcon } from "@/components/ui/IndustryIcon";
 import { industries, industriesContent, industryBusinessName, type Industry } from "@/lib/data/industries";
-import { getProjectBySlug, type Project } from "@/lib/data/projects";
-import { projectThumbnail } from "@/lib/portfolio-media";
+import { getProjectBySlug } from "@/lib/data/projects";
 import { breadcrumbSchema } from "@/lib/schema";
 import { createPageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -32,7 +31,7 @@ function contactHref(industry: Industry) {
 function BusinessLine({ industry }: { industry: Industry }) {
   const name = industryBusinessName(industry);
   if (!name || !industry.business) return null;
-  return <p className="industry-business"><span>{labels.business[industry.business.kind]}</span> {name}</p>;
+  return <p className="industry-business"><span>{labels.business[industry.business.kind]}</span> <strong>{name}</strong></p>;
 }
 
 function Capabilities({ industry }: { industry: Industry }) {
@@ -80,22 +79,31 @@ function EntryHead({ industry }: { industry: Industry }) {
   );
 }
 
-function CaseStudy({ project }: { project: Project }) {
-  const thumbnail = projectThumbnail(project);
+/** One editorial entry, shared by all nine industries. A case-study text link appears where one exists. */
+function IndustryEntry({ industry, index }: { industry: Industry; index: number }) {
+  const project = industry.relatedProjects.map(getProjectBySlug).find(Boolean);
+  const related = industry.related && getProjectBySlug(industry.related.slug);
   return (
-    <div className="industry-related">
-      <p className="eyebrow">{labels.caseStudy}</p>
-      <Link href={`/projects/${project.slug}`} className="project-media industry-related-media" aria-label={`${project.title} case study`}>
-        {thumbnail.pending ? <span className="industry-related-pending"><IndustryIcon name="services" /></span> : (
-          <Image src={thumbnail.src} alt={thumbnail.alt} width={1600} height={1000}
-            sizes="(max-width: 760px) 92vw, (max-width: 1100px) 44vw, 520px" />
+    <article id={industry.slug} className="industry-entry" aria-labelledby={`${industry.slug}-title`}
+      data-reveal="group" data-stagger={index % 3}>
+      <EntryHead industry={industry} />
+      <div className="industry-entry-copy">
+        <p className="industry-description">{industry.description}</p>
+        <Capabilities industry={industry} />
+        {/* A separate project sits above the actions so every entry's actions share one baseline. */}
+        {related && industry.related && (
+          <Link href={`/projects/${related.slug}`} className="industry-related-link industry-related-project">{industry.related.label}</Link>
         )}
-      </Link>
-      <p className="industry-related-title">{project.title}</p>
-      <Link href={`/projects/${project.slug}`} className="text-link">
-        Explore the case study<span className="sr-only">: {project.title}</span><ArrowUpRight size={16} aria-hidden="true" />
-      </Link>
-    </div>
+        <div className="industry-entry-links">
+          <DiscussLink industry={industry} />
+          {project && (
+            <Link href={`/projects/${project.slug}`} className="industry-related-link">
+              {labels.caseStudy}<span className="sr-only">: {project.title}</span>
+            </Link>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -141,21 +149,8 @@ export default function IndustriesPage() {
             <h2 id="industry-systems-title" data-reveal="heading">{systems.title}</h2>
             <p className="section-description">{systems.description}</p>
           </div>
-          <div className="industry-features">
-            {featureRows.map((industry) => {
-              const project = industry.relatedProjects.map(getProjectBySlug).find(Boolean);
-              return (
-                <article key={industry.id} id={industry.slug} className="industry-feature" aria-labelledby={`${industry.slug}-title`}>
-                  <div className="industry-feature-copy" data-reveal="group">
-                    <EntryHead industry={industry} />
-                    <p className="industry-description">{industry.description}</p>
-                    <Capabilities industry={industry} />
-                    <DiscussLink industry={industry} />
-                  </div>
-                  {project && <div data-reveal="group" data-stagger="1"><CaseStudy project={project} /></div>}
-                </article>
-              );
-            })}
+          <div className="industry-entries">
+            {featureRows.map((industry, index) => <IndustryEntry key={industry.id} industry={industry} index={index} />)}
           </div>
         </div>
       </section>
@@ -167,25 +162,7 @@ export default function IndustriesPage() {
           <p className="section-description">{commerce.description}</p>
         </div>
         <div className="industry-entries">
-          {compact.map((industry, index) => {
-            const related = industry.related && getProjectBySlug(industry.related.slug);
-            return (
-              <article key={industry.id} id={industry.slug} className="industry-entry" aria-labelledby={`${industry.slug}-title`}
-                data-reveal="group" data-stagger={index % 2}>
-                <EntryHead industry={industry} />
-                <div className="industry-entry-copy">
-                  <p className="industry-description">{industry.description}</p>
-                  <Capabilities industry={industry} />
-                  <div className="industry-entry-links">
-                    <DiscussLink industry={industry} />
-                    {related && industry.related && (
-                      <Link href={`/projects/${related.slug}`} className="industry-related-link">{industry.related.label}</Link>
-                    )}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+          {compact.map((industry, index) => <IndustryEntry key={industry.id} industry={industry} index={index} />)}
         </div>
       </section>
 

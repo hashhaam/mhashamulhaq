@@ -258,7 +258,8 @@
     grid-auto-columns: var(--testimonial-card); column-gap: var(--testimonial-gap);
     transform: translateX(calc(-1 * var(--testimonial-position) * var(--testimonial-step)));
   }
-  .testimonial-track[data-moving="true"] { transition: transform 800ms cubic-bezier(.22, .75, .24, 1); }
+  .testimonial-track[data-moving="true"] { transition: transform 700ms cubic-bezier(.45, .05, .25, 1); }
+  .testimonial-track { will-change: transform; }
   .testimonial-carousel[data-single="true"] .testimonial-track { grid-auto-columns: min(100%, 710px); }
   .testimonial-slide, .testimonial {
     display: grid; grid-template-rows: subgrid; grid-row: span 2; min-width: 0;
@@ -274,24 +275,34 @@
       0 12px 21px -14px var(--nav-shadow), 0 20px 40px -31px var(--shadow);
     overflow-wrap: anywhere;
   }
+  /* Oversized serif opening mark with a translucent aqua gradient. Decorative only. */
   .testimonial-quote-mark {
-    display: block; height: .63em; margin-bottom: .14em;
-    font: 4.25rem/.95 Georgia, serif; color: var(--link); opacity: .74;
+    /* A curly quote is far smaller than its em box: 9.75rem renders a mark about 56px across, 8.25rem about 48px. */
+    display: block; width: max-content; height: .36em; margin: -.08em 0 .08em -.05em;
+    font: 400 clamp(8.25rem, 11vw, 9.75rem)/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    background: linear-gradient(150deg, var(--aqua) 8%, var(--teal) 58%, color-mix(in srgb, var(--link) 70%, transparent) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .82;
+    filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--aqua) 26%, transparent));
+    user-select: none;
   }
+  .testimonial-intro { display: grid; gap: 10px; }
+  .testimonial-note { color: var(--muted); font-size: .84rem; }
+  .testimonial-footer { display: flex; justify-content: flex-end; margin-top: 10px; min-height: 32px; }
+  /* Discreet pause control: quiet until the visitor hovers, focuses or interacts with the carousel. */
+  .testimonial-rotation {
+    padding: 6px 2px; border: 0; background: none; color: var(--muted);
+    font-size: .78rem; font-weight: 600; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px;
+    opacity: 0; transition: opacity 220ms ease, color 200ms ease;
+  }
+  .testimonial-rotation:hover { color: var(--link); }
+  .testimonial-rotation:focus-visible,
+  .testimonial-carousel:is(:hover, :focus-within, [data-paused="true"], [data-interacted="true"]) .testimonial-rotation { opacity: 1; }
   .testimonial-body { margin: 0; }
   .testimonial-text {
     font: 400 clamp(1.0625rem, 1.34vw, 1.1875rem)/1.65 var(--body);
     letter-spacing: -.012em; text-wrap: pretty; max-width: 55ch;
   }
-  /* Summaries are paraphrases: a quiet label instead of a quotation mark, and upright, slightly softer text. */
-  .testimonial-label {
-    display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px;
-    color: var(--link); font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
-  }
-  .testimonial-label::before {
-    content: ""; width: 18px; height: 1px; background: currentColor; opacity: .7;
-  }
-  .testimonial[data-kind="summary"] .testimonial-text { color: color-mix(in srgb, var(--ink) 88%, var(--muted)); }
+  .testimonial-text { color: color-mix(in srgb, var(--ink) 90%, var(--muted)); }
   .testimonial figcaption {
     border-top: 1px solid var(--glass-line); padding-top: 14px;
     color: var(--muted); font: 400 .8125rem/1.45 var(--body);
@@ -308,7 +319,7 @@
   @media (max-width: 767px) {
     .testimonial-carousel { --testimonial-card: 100%; --testimonial-step: calc(100% + var(--testimonial-gap)); }
     .testimonial-text { font-size: 1rem; }
-    .testimonial-quote-mark { font-size: 3.6rem; }
+    .testimonial-quote-mark { font-size: 8.25rem; }
   }
   @media (max-width: 480px) {
     .testimonial-heading { flex-wrap: wrap; }
@@ -318,7 +329,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .testimonial-track[data-moving="true"] { transition: none; }
-    .testimonial-toggle { display: none; }
+
   }
 
   /* Short laptop screens: keep copy, portrait and statistics inside the first viewport. */

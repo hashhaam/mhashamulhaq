@@ -12,7 +12,7 @@ export type Industry = {
   slug: IndustrySlug;
   name: string;
   icon: IndustryIcon;
-  /** Business systems are shown with their case studies; commerce and web work as a compact editorial list. */
+  /** Commercial business systems and commerce and web work are shown in separate sections with the same entry layout. */
   focus: "systems" | "commerce";
   /** Owner-reported business or project name, shown only once publication is approved. */
   business?: { name: string; kind: "client" | "employer" | "project"; disclosure: Disclosure };
@@ -60,11 +60,11 @@ export const industriesContent = {
     description: "Online stores and websites, and the marketing work that brings customers to them.",
   },
   illustrations: {
-    note: "Industry scenes are AI-generated illustrations. Application screenshots come from the actual software, shown with sample data.",
+    note: "Industry scenes are AI-generated illustrations.",
   },
   labels: {
     capabilities: "Capabilities",
-    caseStudy: "Case study",
+    caseStudy: "Explore the case study",
     discuss: "Discuss a project",
     explore: "Explore industries",
     business: { client: "Client", employer: "Employer", project: "Project" },
