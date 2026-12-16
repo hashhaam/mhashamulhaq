@@ -94,7 +94,7 @@ export function MobileNav() {
           <div className="mobile-menu-glass" aria-hidden="true" />
           <div className="mobile-menu-head">
             <Link href="/" className="site-brand" onClick={close}>
-              <BrandMark className="h-7 w-7" />{site.name}
+              <BrandMark />{site.name}
             </Link>
             <button type="button" className="nav-icon" onClick={close} aria-label={site.navigation.closeMenuLabel}>
               <X size={21} aria-hidden="true" />

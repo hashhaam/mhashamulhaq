@@ -32,8 +32,8 @@ export type Industry = {
   relatedProjects: readonly Project["slug"][];
   /** Clarifies how a related case study relates to this industry. */
   relatedNote?: string;
-  /** Optional approved image or logo. None are approved yet. */
-  image?: { src: string; alt: string; disclosure: Disclosure };
+  /** Alternative text for a fictional industry scene. */
+  illustrationAlt: string;
   contactValue: IndustrySlug;
 };
 
@@ -65,6 +65,10 @@ export const industriesContent = {
     label: "Commerce and web",
     title: "Storefronts, websites and growth",
     description: "Online stores and websites, plus the marketing work that brings people to them.",
+  },
+  illustrations: {
+    note: "Industry scenes are AI-generated illustrations.",
+    systemsTitle: "Business systems by industry",
   },
   labels: {
     contribution: "My contribution",
@@ -103,6 +107,7 @@ export const industries: readonly Industry[] = [
     services: ["Business Systems & Automation", "Custom Software Development"],
     relatedProjects: ["utility-operations-suite"],
     relatedNote: "Vertex Business Suite serves a utility services business. Its case study describes that operating context.",
+    illustrationAlt: "Office with rows of workstations, glass partitions and indoor plants",
     contactValue: "bpo-business-services",
   },
   {
@@ -117,6 +122,7 @@ export const industries: readonly Industry[] = [
     scope: ["Import and distribution accounting", "Container tracking", "Inventory", "Landed cost", "Financial reporting"],
     services: ["Business Systems & Automation", "Custom Software Development"],
     relatedProjects: ["import-accounts-inventory"],
+    illustrationAlt: "Stacks of shipping containers and a gantry crane at a cargo terminal",
     contactValue: "import-export",
   },
   {
@@ -132,6 +138,7 @@ export const industries: readonly Industry[] = [
     scope: ["Commercial plaza management", "Units", "Tenants", "Rental agreements", "Recurring billing", "Reporting"],
     services: ["Business Systems & Automation", "Custom Software Development"],
     relatedProjects: ["commercial-plaza-management"],
+    illustrationAlt: "Street-level view of a mid-rise commercial plaza with glazed storefronts",
     contactValue: "real-estate-property",
   },
   {
@@ -147,6 +154,7 @@ export const industries: readonly Industry[] = [
     services: ["Digital Growth & Business Enablement", "Custom Software Development"],
     relatedProjects: ["avafit"],
     relatedNote: "AvaFit is a separate AI project exploring virtual try-on for online fashion shopping.",
+    illustrationAlt: "Folded unstitched fabrics beside a rail of tailored garments",
     contactValue: "fashion-apparel",
   },
   {
@@ -161,6 +169,7 @@ export const industries: readonly Industry[] = [
     scope: ["E-commerce management"],
     services: ["Digital Growth & Business Enablement"],
     relatedProjects: [],
+    illustrationAlt: "Layered linen bedding and a woven throw in a sunlit bedroom",
     contactValue: "home-textiles",
   },
   {
@@ -175,6 +184,7 @@ export const industries: readonly Industry[] = [
     scope: ["End-to-end e-commerce management"],
     services: ["Digital Growth & Business Enablement"],
     relatedProjects: [],
+    illustrationAlt: "Unlabelled supplement containers and a ceramic scoop of powder",
     contactValue: "nutrition-supplements",
   },
   {
@@ -189,6 +199,7 @@ export const industries: readonly Industry[] = [
     scope: ["E-commerce"],
     services: ["Digital Growth & Business Enablement"],
     relatedProjects: [],
+    illustrationAlt: "Frosted serum bottle, cream jar and lotion bottle on a stone surface",
     contactValue: "beauty-skincare",
   },
   {
@@ -203,6 +214,7 @@ export const industries: readonly Industry[] = [
     scope: ["Gym website development", "Membership presentation", "Lead-generation workflows"],
     services: ["Custom Software Development", "Digital Growth & Business Enablement"],
     relatedProjects: [],
+    illustrationAlt: "Modern gym with squat racks, weights and tall windows",
     contactValue: "fitness-wellness",
   },
   {
@@ -217,6 +229,7 @@ export const industries: readonly Industry[] = [
     scope: ["Full website development"],
     services: ["Custom Software Development"],
     relatedProjects: [],
+    illustrationAlt: "A plated meal with roasted vegetables and herbs on a restaurant table",
     contactValue: "food-hospitality",
   },
 ];

@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { OpenGraphCard } from "@/components/seo/OpenGraphCard";
+import { createOpenGraphCard } from "@/components/seo/OpenGraphCard";
 import { getProjectBySlug, projectsContent } from "@/lib/data/projects";
 import { site } from "@/lib/site";
 
@@ -16,15 +16,14 @@ export default async function ProjectOpenGraphImage({ params }: ProjectOpenGraph
   const project = getProjectBySlug(slug);
 
   return new ImageResponse(
-    <OpenGraphCard
-      eyebrow={
+    await createOpenGraphCard({
+      eyebrow:
         project?.type === "client"
           ? projectsContent.labels.client
-          : projectsContent.labels.personal
-      }
-      title={project?.title ?? site.seo.openGraph.title}
-      description={project?.summary ?? site.seo.openGraph.description}
-    />,
+          : projectsContent.labels.personal,
+      title: project?.title ?? site.seo.openGraph.title,
+      description: project?.summary ?? site.seo.openGraph.description,
+    }),
     size,
   );
 }

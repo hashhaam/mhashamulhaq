@@ -11,7 +11,7 @@ export function Navbar() {
       <div className="site-nav">
         <div className="nav-glass frost" aria-hidden="true" />
         <Link href="/" className="site-brand">
-          <BrandMark className="h-7 w-7 sm:h-8 sm:w-8" />
+          <BrandMark />
           {site.name}
         </Link>
         <nav className="nav-desktop" aria-label={site.navigation.label}><NavLinks /></nav>

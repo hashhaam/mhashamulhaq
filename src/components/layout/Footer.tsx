@@ -41,7 +41,7 @@ export function Footer() {
               href="/"
               className="inline-flex items-center gap-3 font-display text-[20px] font-semibold tracking-[-0.02em] text-text"
             >
-              <BrandMark className="h-10 w-10" />
+              <BrandMark className="brand-mark--footer" />
               {site.name}
             </Link>
             <p className="mt-4 max-w-md text-[15px] leading-7 text-muted">{site.tagline}</p>

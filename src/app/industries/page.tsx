@@ -61,8 +61,23 @@ function RelatedProject({ project, note }: { project: Project; note?: string }) 
   );
 }
 
+function IndustryIllustration({ industry }: { industry: Industry }) {
+  return (
+    <div className="industry-illustration">
+      <Image
+        src={`/images/industries/${industry.slug}.webp`}
+        alt={industry.illustrationAlt}
+        width={960}
+        height={720}
+        loading="lazy"
+        sizes="(max-width: 520px) 30vw, (max-width: 1050px) 210px, 180px"
+      />
+    </div>
+  );
+}
+
 export default function IndustriesPage() {
-  const { intro, overview, systems, commerce, closing } = industriesContent;
+  const { intro, overview, systems, commerce, illustrations, closing } = industriesContent;
   const featureRows = industries.filter((industry) => industry.focus === "systems");
   const compact = industries.filter((industry) => industry.focus === "commerce");
   const reviewing = isLocalReview() && hasPendingDisclosure();
@@ -133,6 +148,7 @@ export default function IndustriesPage() {
           <p className="eyebrow">{commerce.label}</p>
           <h2 id="industry-commerce-title" data-reveal="heading">{commerce.title}</h2>
           <p className="section-description">{commerce.description}</p>
+          <p className="industry-illustration-note">{illustrations.note}</p>
         </div>
         <div className="industry-entries">
           {compact.map((industry, index) => {
@@ -140,10 +156,12 @@ export default function IndustriesPage() {
             return (
               <article key={industry.id} id={industry.slug} className="industry-entry" aria-labelledby={`${industry.slug}-title`}
                 data-reveal="group" data-stagger={index % 2}>
-                <IndustryIcon name={industry.icon} size={24} className="dim-glyph industry-entry-icon dim-stand" />
-                <div>
+                <div className="industry-entry-heading">
                   <h3 id={`${industry.slug}-title`}>{industry.name}</h3>
                   <BusinessLine industry={industry} />
+                </div>
+                <IndustryIllustration industry={industry} />
+                <div className="industry-entry-copy">
                   <p className="industry-contribution">{industry.contribution}</p>
                   <ul className="industry-scope">{industry.scope.map((item) => <li key={item}>{item}</li>)}</ul>
                   <Services industry={industry} />
@@ -157,6 +175,24 @@ export default function IndustriesPage() {
               </article>
             );
           })}
+        </div>
+        <div className="industry-illustrated-systems" role="group" aria-labelledby="industry-illustrated-systems-title">
+          <h3 id="industry-illustrated-systems-title">{illustrations.systemsTitle}</h3>
+          <div className="industry-entries">
+            {featureRows.map((industry) => (
+              <article key={industry.id} className="industry-entry" aria-labelledby={`${industry.slug}-illustration-title`}
+                data-reveal="group">
+                <div className="industry-entry-heading">
+                  <h4 id={`${industry.slug}-illustration-title`}>{industry.name}</h4>
+                </div>
+                <IndustryIllustration industry={industry} />
+                <div className="industry-entry-copy">
+                  <p className="industry-contribution">{industry.description}</p>
+                  <a href={`#${industry.slug}`} className="text-link">{labels.caseStudy}<ArrowUpRight size={16} aria-hidden="true" /></a>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
