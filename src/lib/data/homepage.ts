@@ -4,7 +4,8 @@ import type { Project } from "@/lib/data/projects";
  * Feedback shown on the homepage.
  * - `quote`: the reviewer's own words, published only after they approve the wording and attribution.
  * - `summary`: a faithful, anonymous paraphrase of feedback whose attribution is still awaiting approval.
- *   Summaries carry no names, company names or quotation marks.
+ *   Summaries carry no names or company names. The card's opening quotation mark is decorative, and a single
+ *   section note identifies the feedback as paraphrased.
  */
 export type Testimonial =
   | {
@@ -26,7 +27,8 @@ export type Testimonial =
 
 export const testimonialContent = {
   heading: "What people are saying",
-  summaryLabel: "Feedback summary",
+  /** One section-level note: the summaries are paraphrased, so each card carries no label of its own. */
+  note: "Paraphrased from client and academic feedback.",
 } as const;
 
 export const testimonials: readonly Testimonial[] = [

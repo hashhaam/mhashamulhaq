@@ -4,13 +4,18 @@ import { TestimonialCarousel } from "@/components/sections/TestimonialCarousel";
 import { testimonialContent, testimonials, type Testimonial } from "@/lib/data/homepage";
 import { getProjectBySlug } from "@/lib/data/projects";
 
-/** Approved quotations carry quotation marks and a name; summaries are labelled paraphrases without either. */
+/** Decorative opening quotation mark shared by every card. */
+function QuoteMark() {
+  return <span className="testimonial-quote-mark" aria-hidden="true">“</span>;
+}
+
+/** Approved quotations are marked up as quotes with a name; summaries are paraphrases with a role and context only. */
 function FeedbackCard({ item }: { item: Testimonial }) {
   if (item.kind === "summary") {
     return (
       <figure className="testimonial frost" data-kind="summary">
         <div className="testimonial-body">
-          <p className="testimonial-label">{testimonialContent.summaryLabel}</p>
+          <QuoteMark />
           <p className="testimonial-text">{item.text}</p>
         </div>
         <figcaption>
@@ -25,7 +30,7 @@ function FeedbackCard({ item }: { item: Testimonial }) {
   return (
     <figure className="testimonial frost" data-kind="quote">
       <blockquote className="testimonial-body">
-        <span className="testimonial-quote-mark" aria-hidden="true">“</span>
+        <QuoteMark />
         <p className="testimonial-text">{item.text}</p>
       </blockquote>
       <figcaption>
@@ -44,7 +49,12 @@ export function Testimonials() {
     <section id="testimonials" className="section testimonials-section" aria-labelledby="testimonials-title">
       <div className="site-frame">
         <TestimonialCarousel
-          heading={<HomeHeading id="testimonials-title" title={testimonialContent.heading} />}
+          heading={(
+            <div className="testimonial-intro">
+              <HomeHeading id="testimonials-title" title={testimonialContent.heading} />
+              <p className="testimonial-note">{testimonialContent.note}</p>
+            </div>
+          )}
           headingId="testimonials-title"
           slides={testimonials.map((item) => ({
             label: item.kind === "quote" ? item.name : `${item.role}, ${item.context}`,
