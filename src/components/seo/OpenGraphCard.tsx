@@ -10,7 +10,7 @@ type OpenGraphCardProps = {
 };
 
 export async function createOpenGraphCard({ eyebrow, title, description }: OpenGraphCardProps) {
-  const logo = await readFile(join(process.cwd(), "public/images/brand/huh-social.png"));
+  const logo = await readFile(join(process.cwd(), "src/components/seo/huh-social.png"));
   const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
 
   return (
