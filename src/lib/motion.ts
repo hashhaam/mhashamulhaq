@@ -9,18 +9,21 @@ export const cinematic = {
  * measured at the element's top edge.
  */
 export const scrollReveal = {
-  /** Reveal begins when the element's top reaches 93% of the viewport height. */
-  start: .93,
-  /** Reveal is complete when the element's top reaches 60% of the viewport height. */
-  end: .6,
+  /** Reveal begins when the element's top reaches 98% of the viewport height. */
+  start: .98,
+  /** Reveal is complete when the element's top reaches 74% of the viewport height, well before the reading area. */
+  end: .74,
   /** Each stagger step shifts the range by this fraction of the viewport height. */
   stagger: .035,
   /** Initial state for content groups. Headings use a lighter variant. */
-  group: { opacity: .32, lift: 34, blur: 8 },
-  heading: { opacity: .4, lift: 26, blur: 6 },
+  group: { opacity: .4, lift: 28, blur: 4 },
+  heading: { opacity: .45, lift: 22, blur: 3 },
   /** Per-frame smoothing factor (0–1). Higher follows the scroll more tightly. */
-  smoothing: .2,
+  smoothing: .22,
 } as const;
+
+/** Touch and low-power devices skip the blur filter, which is the expensive part of a reveal. */
+export const liteRevealQuery = "(hover: none), (pointer: coarse)";
 
 /** Damped pointer depth for the homepage hero, in pixels at the viewport edge. */
 export const heroDepth = {

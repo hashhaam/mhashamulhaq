@@ -8,8 +8,12 @@
   .hero {
     --depth-x: 0;
     --depth-y: 0;
+    /* Bottom edge of the floating navigation, the clearance below it and the visible share of the portrait height. */
+    --hero-nav: 85px;
+    --hero-gap: clamp(18px, 3.4vh, 38px);
+    --figure-ratio: .9306; /* 1122 / (1402 × .86): the portrait cropped to 86% of its height */
     position: relative; isolation: isolate; overflow: clip;
-    min-height: clamp(740px, 100svh, 960px);
+    min-height: clamp(640px, 100svh, 980px);
     background: linear-gradient(115deg, var(--canvas) 10%, var(--wash) 100%);
   }
   .depth-layer {
@@ -19,14 +23,14 @@
     --depth-dir: -1;
     position: absolute; z-index: -3; inset: -24px;
     background:
-      radial-gradient(ellipse 34% 46% at 63% 46%, var(--hero-glow), transparent 72%),
+      radial-gradient(ellipse 34% 46% at 66% 44%, var(--hero-glow), transparent 72%),
       radial-gradient(ellipse 30% 26% at 82% 18%, var(--portrait-halo), transparent 70%),
       radial-gradient(ellipse 44% 30% at 18% 92%, var(--light-deep), transparent 70%);
     pointer-events: none;
   }
   .hero-name {
     --depth-dir: -1;
-    position: absolute; z-index: -2; inset: clamp(92px, 12.5vh, 128px) 0 auto; margin: 0;
+    position: absolute; z-index: -2; inset: calc(var(--hero-nav) + var(--hero-gap) * .6) 0 auto; margin: 0;
     display: flex; justify-content: center; gap: 0 .2em; flex-wrap: nowrap;
     font: 700 min(13.2vw, 15.6rem)/.8 var(--display); letter-spacing: -.062em; white-space: nowrap;
     color: transparent; -webkit-text-stroke: 1px var(--name-edge);
@@ -34,59 +38,72 @@
     -webkit-background-clip: text; background-clip: text;
     pointer-events: none; user-select: none;
   }
+  /* Copy and portrait share the first row; the statistics dock owns the second, so neither can overlap it. */
   .hero-inner {
     position: relative; min-height: inherit; display: grid;
-    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-    grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "copy ." "dock dock";
-    padding-top: 150px;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "copy stage" "dock dock";
+    column-gap: clamp(12px, 2.4vw, 40px);
+    padding-top: calc(var(--hero-nav) + var(--hero-gap));
   }
-  .hero-copy { position: relative; z-index: 3; grid-area: copy; align-self: end; padding-bottom: 42px; }
+  .hero-copy { position: relative; z-index: 3; grid-area: copy; align-self: end; padding-bottom: clamp(24px, 4.6vh, 44px); }
   .hero-role { display: flex; align-items: center; gap: 10px; }
   .hero-role::before {
     content: ""; width: 10px; height: 10px; border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, white, var(--aqua) 60%, var(--teal));
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--aqua), transparent 70%);
   }
-  .hero h1 { font-size: clamp(3.7rem, 6.6vw, 6.1rem); line-height: .9; letter-spacing: -.068em; margin-top: 20px; }
+  .hero h1 { font-size: clamp(3.4rem, min(6.6vw, 10.6vh), 6.1rem); line-height: .9; letter-spacing: -.068em; margin-top: clamp(14px, 2.4vh, 20px); }
   .hero h1 span { display: block; color: var(--link); }
   .hero-deck {
     font: 600 clamp(1.3rem, 1.95vw, 1.75rem)/1.14 var(--display); letter-spacing: -.035em;
-    margin-top: 22px; max-width: 30ch;
+    margin-top: clamp(14px, 2.6vh, 22px); max-width: 30ch;
   }
-  .hero-description { max-width: 50ch; color: var(--muted); margin-top: 15px; }
-  .hero .actions { margin-top: 26px; }
+  .hero-description { max-width: 50ch; color: var(--muted); margin-top: clamp(10px, 1.8vh, 15px); }
+  .hero .actions { margin-top: clamp(18px, 3.2vh, 26px); }
 
-  .hero-stage {
-    position: absolute; z-index: 1; bottom: 0; left: 41%;
-    height: min(calc(100% - 92px), 790px); aspect-ratio: 1122 / 1402;
+  .hero-stage { position: relative; z-index: 1; grid-area: stage; min-width: 0; min-height: 0; container-type: size; }
+  /* Bottom-anchored on the dock edge; as large as the cell allows without distorting the cropped portrait. */
+  .hero-figure {
+    position: absolute; bottom: 0; left: 50%; translate: -50% 0;
+    height: min(100cqh, 100cqw / var(--figure-ratio)); aspect-ratio: var(--figure-ratio);
   }
   .hero-portrait { position: absolute; inset: 0; }
   .portrait-light {
-    position: absolute; z-index: -1; inset: 4% -22% 6%; pointer-events: none; border-radius: 50%;
-    background: radial-gradient(closest-side at 54% 42%, var(--portrait-halo), transparent 78%);
+    position: absolute; z-index: -1; inset: 2% -24% 8%; pointer-events: none; border-radius: 50%;
+    background: radial-gradient(closest-side at 54% 40%, var(--portrait-halo), transparent 78%);
   }
+  /* The image keeps its natural ratio and is cropped at the figure's bottom; the torso dissolves into the background. */
   .portrait-media {
-    position: absolute; inset: 0;
-    mask-image: linear-gradient(to bottom, #000 79%, rgb(0 0 0 / 62%) 88%, transparent 95.5%);
+    position: absolute; inset: 0; overflow: hidden;
+    -webkit-mask-image:
+      linear-gradient(to bottom, #000 66%, rgb(0 0 0 / 74%) 79%, rgb(0 0 0 / 30%) 90%, transparent 99%),
+      linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    mask-image:
+      linear-gradient(to bottom, #000 66%, rgb(0 0 0 / 74%) 79%, rgb(0 0 0 / 30%) 90%, transparent 99%),
+      linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
   }
-  .portrait-media > img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+  .portrait-media > img { position: absolute; inset: 0 0 auto; display: block; width: 100%; height: auto; }
   .portrait-media::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(105deg, transparent 58%, color-mix(in srgb, var(--hero-glow), transparent 55%) 88%);
     mix-blend-mode: soft-light;
-    mask: url("/images/hero/hasham-portrait.webp") center bottom / contain no-repeat;
+    /* The optimised 640px rendition: only its alpha is used, and the 2 MB source is never downloaded. */
+    -webkit-mask: url("/_next/image?url=%2Fimages%2Fhero%2Fhasham-portrait.webp&w=640&q=75") top center / 100% auto no-repeat;
+    mask: url("/_next/image?url=%2Fimages%2Fhero%2Fhasham-portrait.webp&w=640&q=75") top center / 100% auto no-repeat;
   }
   .hero-symbols { position: absolute; inset: 0; z-index: 2; list-style: none; margin: 0; padding: 0; pointer-events: none; }
-  .hero-symbols .tech-orb { position: absolute; width: clamp(48px, 4.4vw, 64px); height: clamp(48px, 4.4vw, 64px); }
-  .hero-symbols [data-symbol="React"] { left: 1%; top: 38%; rotate: -8deg; }
-  .hero-symbols [data-symbol="Next.js"] { right: -9%; top: 7%; rotate: 7deg; }
-  .hero-symbols [data-symbol="Python"] { right: -15%; top: 49%; rotate: -5deg; }
-  .hero-symbols [data-symbol="PostgreSQL"] { left: 7%; top: 64%; rotate: 6deg; }
+  .hero-symbols .tech-orb { position: absolute; width: clamp(46px, 4.4vw, 64px); height: clamp(46px, 4.4vw, 64px); }
+  .hero-symbols [data-symbol="React"] { left: -4%; top: 40%; rotate: -8deg; }
+  .hero-symbols [data-symbol="Next.js"] { right: -6%; top: 8%; rotate: 7deg; }
+  .hero-symbols [data-symbol="Python"] { right: -11%; top: 52%; rotate: -5deg; }
+  .hero-symbols [data-symbol="PostgreSQL"] { left: 4%; top: 70%; rotate: 6deg; }
   .hero-glints { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
   .hero-glints span { position: absolute; border-radius: 50%; }
-  .hero-glints span:nth-child(1) { left: 6%; top: 8%; width: 14px; height: 14px; border: 2px solid var(--aqua); opacity: .7; }
-  .hero-glints span:nth-child(2) { right: 4%; top: 36%; width: 7px; height: 7px; background: var(--teal); opacity: .55; }
-  .hero-glints span:nth-child(3) { left: -4%; top: 22%; width: 9px; height: 9px; background: radial-gradient(circle at 35% 30%, white, var(--aqua)); box-shadow: 0 0 12px var(--aqua); opacity: .8; }
+  .hero-glints span:nth-child(1) { left: 6%; top: 6%; width: 14px; height: 14px; border: 2px solid var(--aqua); opacity: .7; }
+  .hero-glints span:nth-child(2) { right: 2%; top: 36%; width: 7px; height: 7px; background: var(--teal); opacity: .55; }
+  .hero-glints span:nth-child(3) { left: -8%; top: 22%; width: 9px; height: 9px; background: radial-gradient(circle at 35% 30%, white, var(--aqua)); box-shadow: 0 0 12px var(--aqua); opacity: .8; }
 
   .hero-dock { position: relative; z-index: 3; grid-area: dock; margin-bottom: clamp(18px, 3vh, 30px); border-radius: 26px; }
   .hero-dock-glass {
@@ -261,10 +278,20 @@
     display: block; height: .63em; margin-bottom: .14em;
     font: 4.25rem/.95 Georgia, serif; color: var(--link); opacity: .74;
   }
-  .testimonial blockquote {
+  .testimonial-body { margin: 0; }
+  .testimonial-text {
     font: 400 clamp(1.0625rem, 1.34vw, 1.1875rem)/1.65 var(--body);
     letter-spacing: -.012em; text-wrap: pretty; max-width: 55ch;
   }
+  /* Summaries are paraphrases: a quiet label instead of a quotation mark, and upright, slightly softer text. */
+  .testimonial-label {
+    display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px;
+    color: var(--link); font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  }
+  .testimonial-label::before {
+    content: ""; width: 18px; height: 1px; background: currentColor; opacity: .7;
+  }
+  .testimonial[data-kind="summary"] .testimonial-text { color: color-mix(in srgb, var(--ink) 88%, var(--muted)); }
   .testimonial figcaption {
     border-top: 1px solid var(--glass-line); padding-top: 14px;
     color: var(--muted); font: 400 .8125rem/1.45 var(--body);
@@ -280,57 +307,75 @@
 
   @media (max-width: 767px) {
     .testimonial-carousel { --testimonial-card: 100%; --testimonial-step: calc(100% + var(--testimonial-gap)); }
-    .testimonial blockquote { font-size: 1rem; }
+    .testimonial-text { font-size: 1rem; }
     .testimonial-quote-mark { font-size: 3.6rem; }
   }
   @media (max-width: 480px) {
     .testimonial-heading { flex-wrap: wrap; }
     .testimonial-heading h2 { font-size: clamp(1.75rem, 7.4vw, 2.2rem); }
     .testimonial-controls { margin-inline-start: auto; }
-    .testimonial blockquote { font-size: .96875rem; }
+    .testimonial-text { font-size: .96875rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .testimonial-track[data-moving="true"] { transition: none; }
     .testimonial-toggle { display: none; }
   }
 
+  /* Short laptop screens: keep copy, portrait and statistics inside the first viewport. */
+  @media (min-width: 1051px) and (max-height: 820px) {
+    .hero-stats { padding-block: 14px 16px; }
+    .hero-stats dd { font-size: clamp(2.2rem, min(4.3vw, 6.8vh), 3.9rem); }
+    .hero-stats dt { margin-top: 6px; }
+    .hero-dock { margin-bottom: 16px; }
+  }
   @media (max-width: 1050px) {
-    .hero { min-height: clamp(700px, 100svh, 900px); }
-    .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, .82fr); }
-    .hero h1 { font-size: clamp(3.4rem, 7.4vw, 5.2rem); }
-    .hero-stage { left: auto; right: -3%; height: min(calc(100% - 130px), 600px); }
+    /* Tablets are width-limited: a capped height keeps the portrait cell from opening empty space above it. */
+    .hero { min-height: clamp(640px, 100svh, 800px); }
+    .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); }
+    .hero h1 { font-size: clamp(3.4rem, min(7.4vw, 10.6vh), 5.2rem); }
     .hero-description { max-width: 42ch; }
-    .hero-symbols [data-symbol="React"] { left: 4%; top: 15%; }
-    .hero-symbols [data-symbol="Next.js"] { right: 6%; top: 2%; }
-    .hero-symbols [data-symbol="Python"] { right: 3%; top: 54%; }
+    .hero-figure { height: min(100cqh, 112cqw / var(--figure-ratio)); }
+    .hero-symbols [data-symbol="React"] { left: 3%; }
+    .hero-symbols [data-symbol="Next.js"] { right: 0; }
+    .hero-symbols [data-symbol="Python"] { right: 1%; }
+    .hero-symbols [data-symbol="PostgreSQL"] { left: 9%; }
   }
   @media (max-width: 830px) {
-    .hero-inner { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
-    .hero-stage { right: -4%; bottom: 130px; height: min(calc(100% - 270px), 500px); }
-    .hero-symbols [data-symbol="React"] { left: 14%; top: 2%; }
-    .hero-symbols [data-symbol="PostgreSQL"] { left: auto; right: 30%; top: 68%; }
+    .hero { --hero-nav: 78px; }
+    .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px; }
+    .hero-symbols [data-symbol="React"] { left: 9%; top: 34%; }
     .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
     .hero-stats > div:nth-child(3) { padding-left: 0; border-left: 0; }
     .about-intro { gap: 20px; }
   }
   @media (max-width: 680px) {
-    .hero { min-height: 0; }
-    .hero-name { inset: 86px 0 auto; flex-wrap: wrap; font-size: 25.5vw; line-height: .84; padding-inline: 4vw; }
-    .hero-inner { display: flex; flex-direction: column; padding-top: 0; }
-    .hero-stage {
-      position: relative; order: 1; left: auto; height: auto; width: min(78vw, 380px);
-      margin: 104px auto 0; aspect-ratio: 1122 / 1402;
+    /* One column: navigation, clearance, portrait, copy, statistics. The portrait shrinks on short screens so the
+       headline and actions stay near the first viewport; smaller phones scroll naturally. */
+    .hero {
+      --hero-nav: 66px; --hero-gap: clamp(12px, 1.8svh, 16px);
+      --figure-ratio: 1; /* 1122 / (1402 × .8) */
+      min-height: 0;
     }
-    .portrait-media { mask-image: linear-gradient(to bottom, #000 74%, rgb(0 0 0 / 55%) 88%, transparent 100%); }
-    .hero-copy { order: 2; margin-top: -26px; padding: 0 0 22px; }
+    .hero-name {
+      inset: calc(var(--hero-nav) + var(--hero-gap) + 4vw) 0 auto; flex-wrap: wrap;
+      font-size: 25.5vw; line-height: .84; padding-inline: 4vw;
+    }
+    .hero-inner { display: flex; flex-direction: column; padding-top: max(calc(var(--hero-nav) + var(--hero-gap)), env(safe-area-inset-top)); }
+    .hero-stage { order: 1; container-type: normal; }
+    .hero-figure {
+      position: relative; left: auto; bottom: auto; translate: none; margin-inline: auto;
+      width: clamp(196px, calc(100svh - 448px), min(72vw, 330px)); height: auto;
+    }
+    .hero-copy { order: 2; margin-top: -8px; padding: 0 0 22px; }
     .hero-dock { order: 3; margin-bottom: 20px; }
-    .portrait-light { inset: 6% -18% 10%; }
-    .hero-symbols .tech-orb { width: 42px; height: 42px; }
-    .hero-symbols [data-symbol="React"] { left: -5%; top: 20%; }
-    .hero-symbols [data-symbol="Next.js"] { right: -3%; top: 5%; }
-    .hero-symbols [data-symbol="Python"] { right: -4%; top: 47%; }
-    .hero-symbols [data-symbol="PostgreSQL"] { left: -3%; top: 52%; }
-    .hero-glints span:nth-child(3) { left: 2%; }
+    .portrait-light { inset: 4% -20% 8%; }
+    .hero-symbols .tech-orb { width: clamp(36px, 10.4vw, 44px); height: clamp(36px, 10.4vw, 44px); }
+    .hero-symbols [data-symbol="React"] { left: -15%; top: 30%; }
+    .hero-symbols [data-symbol="Next.js"] { right: -14%; top: 6%; }
+    .hero-symbols [data-symbol="Python"] { right: -16%; top: 54%; }
+    .hero-symbols [data-symbol="PostgreSQL"] { left: -12%; top: 66%; }
+    .hero-glints span:nth-child(1) { left: -6%; top: 4%; }
+    .hero-glints span:nth-child(3) { left: 4%; top: 18%; }
     .hero h1 { font-size: clamp(2.7rem, 12.4vw, 4.4rem); margin-top: 14px; letter-spacing: -.062em; }
     .hero-deck { margin-top: 16px; }
     .hero-description { font-size: .94rem; margin-top: 10px; }

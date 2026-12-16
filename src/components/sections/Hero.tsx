@@ -18,22 +18,25 @@ export function Hero() {
         {hero.backdropName.map((word) => <span key={word}>{word}</span>)}
       </p>
       <div className="site-frame hero-inner">
+        {/* The stage is the portrait's own grid cell; the figure keeps the cropped portrait ratio inside it. */}
         <div className="hero-stage" aria-hidden={portrait ? undefined : true}>
-          <div className="hero-portrait depth-layer" data-depth="portrait">
-            <div className="portrait-light" aria-hidden="true" />
-            {portrait && (
-              <div className="portrait-media">
-                <Image src={portrait.src} alt={portrait.alt} fill priority
-                  sizes="(max-width: 680px) 82vw, (max-width: 1050px) 48vw, 560px" />
-              </div>
-            )}
+          <div className="hero-figure">
+            <div className="hero-portrait depth-layer" data-depth="portrait">
+              <div className="portrait-light" aria-hidden="true" />
+              {portrait && (
+                <div className="portrait-media">
+                  <Image src={portrait.src} alt={portrait.alt} width={1122} height={1402} priority
+                    sizes="(max-width: 680px) 76vw, (max-width: 1050px) 44vw, 620px" />
+                </div>
+              )}
+            </div>
+            <ul className="hero-symbols depth-layer" data-depth="symbols" aria-hidden="true">
+              {hero.symbols.map((name) => (
+                <li key={name} className="tech-orb" data-symbol={name}><StackIcon name={name} brandColor /></li>
+              ))}
+            </ul>
+            <div className="hero-glints depth-layer" data-depth="accents" aria-hidden="true"><span /><span /><span /></div>
           </div>
-          <ul className="hero-symbols depth-layer" data-depth="symbols" aria-hidden="true">
-            {hero.symbols.map((name) => (
-              <li key={name} className="tech-orb" data-symbol={name}><StackIcon name={name} brandColor /></li>
-            ))}
-          </ul>
-          <div className="hero-glints depth-layer" data-depth="accents" aria-hidden="true"><span /><span /><span /></div>
         </div>
         <div className="hero-copy">
           <p className="eyebrow hero-role">{site.role}</p>

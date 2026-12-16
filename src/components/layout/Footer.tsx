@@ -55,14 +55,14 @@ export function Footer() {
             <h2 className="mb-4 font-mono text-[11px] uppercase tracking-[0.14em] text-accent-text">
               {site.footer.exploreLabel}
             </h2>
-            <ul className="space-y-3">
+            <ul className="-my-2">
               {site.nav.map((item) => {
                 const Icon = exploreIcons[item.href];
                 return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="group inline-flex items-center gap-2.5 text-sm text-muted transition-colors duration-200 hover:text-text"
+                      className="group inline-flex min-h-9 items-center gap-2.5 text-sm text-muted transition-colors duration-200 hover:text-text"
                     >
                       <Icon
                         className="h-4 w-4 shrink-0 text-accent-text transition-colors duration-200 group-hover:text-text"

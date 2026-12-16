@@ -1,22 +1,71 @@
 import type { Project } from "@/lib/data/projects";
 
-export type Testimonial = {
-  clientName: string;
-  designation: string;
-  company: string;
-  location?: string;
-  text: string;
-  classification: "client" | "academic";
-  projectSlug?: Project["slug"];
-  projectName?: string;
-  publicationStatus: "pending" | "approved" | "declined";
-};
+/**
+ * Feedback shown on the homepage.
+ * - `quote`: the reviewer's own words, published only after they approve the wording and attribution.
+ * - `summary`: a faithful, anonymous paraphrase of feedback whose attribution is still awaiting approval.
+ *   Summaries carry no names, company names or quotation marks.
+ */
+export type Testimonial =
+  | {
+      kind: "quote";
+      id: string;
+      text: string;
+      name: string;
+      role: string;
+      organisation: string;
+      projectSlug?: Project["slug"];
+    }
+  | {
+      kind: "summary";
+      id: string;
+      text: string;
+      role: string;
+      context: string;
+    };
 
 export const testimonialContent = {
   heading: "What people are saying",
+  summaryLabel: "Feedback summary",
 } as const;
 
-export const testimonials: readonly Testimonial[] = [];
+export const testimonials: readonly Testimonial[] = [
+  {
+    kind: "summary",
+    id: "operations-software-founder",
+    role: "Founder",
+    context: "Business operations software",
+    text: "The software works exactly the way they wanted, and in some ways better than they expected. They genuinely enjoy using it.",
+  },
+  {
+    kind: "summary",
+    id: "inventory-software-director",
+    role: "Director",
+    context: "Accounting and inventory software",
+    text: "They find the software very user-friendly. Tasks that used to be difficult now take a few simple steps, which has made their work much easier.",
+  },
+  {
+    kind: "summary",
+    id: "fitness-website-founder",
+    role: "Founder",
+    context: "Gym website",
+    text: "The website looks great and was designed with conversions in mind. It is already bringing in leads for the business.",
+  },
+  {
+    kind: "summary",
+    id: "home-textiles-founder",
+    role: "Founder",
+    context: "Home textiles e-commerce",
+    text: "Professional and easy to work with throughout the project. They were very satisfied with the quality of the work, and everything was delivered on time.",
+  },
+  {
+    kind: "summary",
+    id: "university-professor",
+    role: "University professor",
+    context: "Academic feedback",
+    text: "A very talented individual with excellent problem-solving skills and a strong sense of design.",
+  },
+];
 
 export const homePresentation = {
   servicesLabel: "What I Do",

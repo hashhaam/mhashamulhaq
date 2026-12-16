@@ -80,7 +80,7 @@ export const projectsContent = {
     implemented: "Delivered workflows",
     engineering: "Engineering decisions",
     release: "Release status",
-    deferred: "Deferred scope",
+    deferred: "Planned next",
   },
   closing: {
     eyebrow: "Contact",
@@ -185,7 +185,7 @@ export const projects: readonly Project[] = [
       ],
       release: {
         status: "Client beta · private deployment",
-        detail: "The release record shows a client update in November 2026, and the project README describes active beta use on a private network.",
+        detail: "A client update shipped in November 2026, and the suite is in active beta use on a private network.",
       },
     },
   },
@@ -265,11 +265,11 @@ export const projects: readonly Project[] = [
         },
       ],
       release: {
-        status: "Core workflows implemented · client go-live unconfirmed",
-        detail: "Documentation records a Windows installation, update, and restore rehearsal. The latest recorded milestone adds a setup checklist and go-live settings.",
+        status: "Core workflows complete · go-live not yet confirmed",
+        detail: "Windows installation, update, and restore steps have been tested. The latest milestone adds a setup checklist and go-live settings.",
       },
       deferred: [
-        "Opening tenant balances and deposits, along with the full go-live rehearsal, remain deferred.",
+        "Opening tenant balances and deposits, and a full go-live run-through, are planned for a later release.",
       ],
     },
   },
@@ -356,8 +356,8 @@ export const projects: readonly Project[] = [
         },
       ],
       release: {
-        status: "Deployment pending",
-        detail: "The web-server deployment kit was rehearsed locally. The available records still list VPS rollout, server-side recovery checks, and client testing as pending.",
+        status: "Awaiting server deployment",
+        detail: "The web-server deployment kit has been tested locally. VPS rollout, server-side recovery checks, and client testing are the next steps.",
       },
     },
   },

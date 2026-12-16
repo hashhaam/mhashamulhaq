@@ -317,7 +317,7 @@ export const site = {
         {
           title: "Infrastructure and release workflows",
           description:
-            `Package applications for Windows services, set up CI and integration tests, and work through deployment and recovery steps. VPS deployment for ${inventoryProjectTitle} remains pending after a local rehearsal.`,
+            "Package applications as Windows services, set up CI with integration tests, and document deployment and recovery steps.",
           tags: ["WinSW", "GitHub Actions", "Vitest", "VPS", "DNS", "Nginx", "PM2", "TLS/SSL"],
         },
         {
