@@ -6,7 +6,8 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Focu
 type Props = {
   heading: ReactNode;
   headingId: string;
-  slides: { author: string; card: ReactNode }[];
+  /** `label` names the feedback for screen reader announcements. */
+  slides: { label: string; card: ReactNode }[];
 };
 
 type Direction = -1 | 1;
@@ -18,6 +19,8 @@ type Playback = {
 
 const trackId = "testimonial-track";
 const interval = 3000;
+/** Matches the 800ms track transition in home.css. */
+const transitionDuration = 800;
 const transitionFallback = 860;
 
 export function TestimonialCarousel({ heading, headingId, slides }: Props) {
@@ -81,11 +84,15 @@ export function TestimonialCarousel({ heading, headingId, slides }: Props) {
     });
   }, [count, view.reduced]);
 
+  // A timeout per slide restarts the countdown after every move, so a manual step is never followed by an
+  // immediate automatic one. Automatic moves start every `interval` (the wait excludes the slide transition);
+  // after a manual step the carousel waits twice as long before advancing again.
   useEffect(() => {
     if (!view.ready || view.reduced || !view.foreground || !inView || hovered || focused || touching || paused) return;
-    const timer = window.setInterval(() => move(1, false), interval);
-    return () => window.clearInterval(timer);
-  }, [view, inView, hovered, focused, touching, paused, move]);
+    if (playback.direction) return;
+    const timer = window.setTimeout(() => move(1, false), playback.announce ? interval * 2 : interval - transitionDuration);
+    return () => window.clearTimeout(timer);
+  }, [view, inView, hovered, focused, touching, paused, move, playback.index, playback.direction, playback.announce]);
 
   useEffect(() => {
     if (!playback.direction) return;
@@ -108,7 +115,7 @@ export function TestimonialCarousel({ heading, headingId, slides }: Props) {
   }
 
   const announcement = playback.announce && !playback.direction
-    ? `Showing ${slides[playback.index].author}${view.wide ? ` and ${slides[(playback.index + 1) % count].author}` : ""}.`
+    ? `Showing ${slides[playback.index].label}${view.wide ? ` and ${slides[(playback.index + 1) % count].label}` : ""}.`
     : "";
 
   return (
@@ -188,10 +195,13 @@ export function TestimonialCarousel({ heading, headingId, slides }: Props) {
             if (event.target === event.currentTarget && event.propertyName === "transform") finishMove();
           }}
         >
-          {trackSlides.map(({ author, card }, index) => (
+          {trackSlides.map(({ label, card }, index) => (
             <div
-              key={`${index - (enhanced ? 1 : 0)}-${author}`}
+              key={`${index - (enhanced ? 1 : 0)}-${label}`}
               className="testimonial-slide"
+              role="group"
+              aria-roledescription="slide"
+              aria-label={label}
               inert={enhanced && (index < firstVisible || index >= firstVisible + visibleCount)}
             >
               {card}

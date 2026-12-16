@@ -3,12 +3,6 @@ import { industryOptions } from "@/lib/data/industry-options";
 import type { Project } from "@/lib/data/projects";
 import { isPublishable, type Disclosure } from "@/lib/review";
 
-export type ServiceArea =
-  | "Business Systems & Automation"
-  | "Custom Software Development"
-  | "AI & Intelligent Solutions"
-  | "Digital Growth & Business Enablement";
-
 export type IndustryIcon =
   | "fitness" | "fashion" | "services" | "trade" | "property" | "textiles" | "nutrition" | "food" | "beauty";
 
@@ -18,20 +12,19 @@ export type Industry = {
   slug: IndustrySlug;
   name: string;
   icon: IndustryIcon;
-  /** Business systems are shown as feature rows with their case studies; commerce and web work as a compact index. */
+  /** Business systems are shown with their case studies; commerce and web work as a compact editorial list. */
   focus: "systems" | "commerce";
   /** Owner-reported business or project name, shown only once publication is approved. */
   business?: { name: string; kind: "client" | "employer" | "project"; disclosure: Disclosure };
-  /** Neutral description used whenever the business name is not publishable. */
+  /** Neutral description used in the index whenever the business name is not publishable. */
   anonymous: string;
+  /** One sentence on the work, limited to the owner-supplied scope. */
   description: string;
-  /** The owner’s actual contribution, limited to the supplied scope. */
-  contribution: string;
-  scope: readonly string[];
-  services: readonly ServiceArea[];
+  /** Up to three short capability tags that add information to the description. */
+  capabilities: readonly string[];
   relatedProjects: readonly Project["slug"][];
-  /** Clarifies how a related case study relates to this industry. */
-  relatedNote?: string;
+  /** A related project that is separate from the commercial work, linked with its own label. */
+  related?: { slug: Project["slug"]; label: string };
   /** Alternative text for a fictional industry scene. */
   illustrationAlt: string;
   contactValue: IndustrySlug;
@@ -59,24 +52,21 @@ export const industriesContent = {
   systems: {
     label: "Business systems",
     title: "Operations, accounting and reporting",
-    description: "Software that replaces spreadsheets and manual records in day-to-day operations.",
+    description: "Commercial software that replaces spreadsheets and manual records in day-to-day operations.",
   },
   commerce: {
     label: "Commerce and web",
     title: "Storefronts, websites and growth",
-    description: "Online stores and websites, plus the marketing work that brings people to them.",
+    description: "Online stores and websites, and the marketing work that brings customers to them.",
   },
   illustrations: {
-    note: "Industry scenes are AI-generated illustrations.",
-    systemsTitle: "Business systems by industry",
+    note: "Industry scenes are AI-generated illustrations. Application screenshots come from the actual software, shown with sample data.",
   },
   labels: {
-    contribution: "My contribution",
-    services: "Services",
-    caseStudy: "Related case study",
-    discuss: "Discuss a project in",
+    capabilities: "Capabilities",
+    caseStudy: "Case study",
+    discuss: "Discuss a project",
     explore: "Explore industries",
-    reviewNotice: "Local review · Client names are shown for owner review and need disclosure approval before publication.",
     business: { client: "Client", employer: "Employer", project: "Project" },
   },
   home: {
@@ -101,12 +91,9 @@ export const industries: readonly Industry[] = [
     focus: "systems",
     business: { name: "Vertex Solutions", kind: "employer", disclosure: "approved" },
     anonymous: "A business services company",
-    description: "Business management software for a company’s accounting, customer relationships and daily operations.",
-    contribution: "Work on commercial business management software covering accounting, CRM and daily operations.",
-    scope: ["Business management software", "Accounting", "CRM", "Daily operations"],
-    services: ["Business Systems & Automation", "Custom Software Development"],
+    description: "Developed business software that manages client accounts, service charges, payments and daily operational tasks.",
+    capabilities: ["CRM", "Accounting", "Workflow management"],
     relatedProjects: ["utility-operations-suite"],
-    relatedNote: "Vertex Business Suite serves a utility services business. Its case study describes that operating context.",
     illustrationAlt: "Office with rows of workstations, glass partitions and indoor plants",
     contactValue: "bpo-business-services",
   },
@@ -117,10 +104,8 @@ export const industries: readonly Industry[] = [
     icon: "trade",
     focus: "systems",
     anonymous: "An import and distribution business",
-    description: "Accounting and inventory software for importing and distributing goods.",
-    contribution: "Built import and distribution accounting with container tracking, inventory, landed cost and financial reporting.",
-    scope: ["Import and distribution accounting", "Container tracking", "Inventory", "Landed cost", "Financial reporting"],
-    services: ["Business Systems & Automation", "Custom Software Development"],
+    description: "Built an accounting and inventory platform that connects shipments, landed costs, stock movements, sales and financial reporting.",
+    capabilities: ["Inventory management", "Landed costs", "Financial reporting"],
     relatedProjects: ["import-accounts-inventory"],
     illustrationAlt: "Stacks of shipping containers and a gantry crane at a cargo terminal",
     contactValue: "import-export",
@@ -133,13 +118,24 @@ export const industries: readonly Industry[] = [
     focus: "systems",
     business: { name: "Ahmad Hub Manager", kind: "project", disclosure: "approved" },
     anonymous: "A commercial plaza",
-    description: "Management software for a commercial plaza, from units and tenants to monthly billing.",
-    contribution: "Built commercial plaza management covering units, tenants, rental agreements, recurring billing and reporting.",
-    scope: ["Commercial plaza management", "Units", "Tenants", "Rental agreements", "Recurring billing", "Reporting"],
-    services: ["Business Systems & Automation", "Custom Software Development"],
+    description: "Developed a commercial property management system for tracking units, tenants, rental agreements and monthly utility billing.",
+    capabilities: ["Tenant management", "Rent billing", "Utility billing"],
     relatedProjects: ["commercial-plaza-management"],
     illustrationAlt: "Street-level view of a mid-rise commercial plaza with glazed storefronts",
     contactValue: "real-estate-property",
+  },
+  {
+    id: "fitness-wellness",
+    slug: "fitness-wellness",
+    name: label("fitness-wellness"),
+    icon: "fitness",
+    focus: "commerce",
+    anonymous: "A gym and fitness club",
+    description: "Designed and built a gym website that helps prospective members explore the facilities, compare membership options and send an enquiry.",
+    capabilities: ["Website development", "Membership journeys", "Lead generation"],
+    relatedProjects: [],
+    illustrationAlt: "Modern gym with squat racks, weights and tall windows",
+    contactValue: "fitness-wellness",
   },
   {
     id: "fashion-apparel",
@@ -148,12 +144,10 @@ export const industries: readonly Industry[] = [
     icon: "fashion",
     focus: "commerce",
     anonymous: "An unstitched clothing store",
-    description: "E-commerce for men’s and women’s unstitched clothing.",
-    contribution: "Developed the Shopify website and managed social media and paid advertising for the store.",
-    scope: ["Shopify website development", "Men’s and women’s unstitched clothing e-commerce", "Social media management", "Paid advertising"],
-    services: ["Digital Growth & Business Enablement", "Custom Software Development"],
-    relatedProjects: ["avafit"],
-    relatedNote: "AvaFit is a separate AI project exploring virtual try-on for online fashion shopping.",
+    description: "Built and managed a Shopify storefront for an unstitched clothing brand, covering the shopping experience, social media and paid advertising.",
+    capabilities: ["Shopify", "Conversion tracking", "Paid social"],
+    relatedProjects: [],
+    related: { slug: "avafit", label: "Related AI project — AvaFit virtual try-on" },
     illustrationAlt: "Folded unstitched fabrics beside a rail of tailored garments",
     contactValue: "fashion-apparel",
   },
@@ -164,10 +158,8 @@ export const industries: readonly Industry[] = [
     icon: "textiles",
     focus: "commerce",
     anonymous: "A home textiles brand",
-    description: "Online selling for a home textiles brand.",
-    contribution: "Managed the brand’s e-commerce.",
-    scope: ["E-commerce management"],
-    services: ["Digital Growth & Business Enablement"],
+    description: "Managed e-commerce operations for a home textiles brand, supporting its online storefront and digital sales.",
+    capabilities: ["E-commerce operations", "Storefront management"],
     relatedProjects: [],
     illustrationAlt: "Layered linen bedding and a woven throw in a sunlit bedroom",
     contactValue: "home-textiles",
@@ -179,43 +171,11 @@ export const industries: readonly Industry[] = [
     icon: "nutrition",
     focus: "commerce",
     anonymous: "A nutrition and supplements brand",
-    description: "Online selling for a nutrition and supplements brand.",
-    contribution: "Managed the brand’s e-commerce end to end.",
-    scope: ["End-to-end e-commerce management"],
-    services: ["Digital Growth & Business Enablement"],
+    description: "Managed the end-to-end e-commerce experience for a nutrition and supplements brand, from the storefront to day-to-day store management.",
+    capabilities: ["E-commerce", "Store management"],
     relatedProjects: [],
     illustrationAlt: "Unlabelled supplement containers and a ceramic scoop of powder",
     contactValue: "nutrition-supplements",
-  },
-  {
-    id: "beauty-skincare",
-    slug: "beauty-skincare",
-    name: label("beauty-skincare"),
-    icon: "beauty",
-    focus: "commerce",
-    anonymous: "A beauty and skincare brand",
-    description: "Online selling for a beauty and skincare brand.",
-    contribution: "Worked on the brand’s e-commerce.",
-    scope: ["E-commerce"],
-    services: ["Digital Growth & Business Enablement"],
-    relatedProjects: [],
-    illustrationAlt: "Frosted serum bottle, cream jar and lotion bottle on a stone surface",
-    contactValue: "beauty-skincare",
-  },
-  {
-    id: "fitness-wellness",
-    slug: "fitness-wellness",
-    name: label("fitness-wellness"),
-    icon: "fitness",
-    focus: "commerce",
-    anonymous: "A gym and fitness club",
-    description: "A gym website that presents memberships and turns visits into enquiries.",
-    contribution: "Developed the gym’s website, including how memberships are presented and the lead-generation workflows.",
-    scope: ["Gym website development", "Membership presentation", "Lead-generation workflows"],
-    services: ["Custom Software Development", "Digital Growth & Business Enablement"],
-    relatedProjects: [],
-    illustrationAlt: "Modern gym with squat racks, weights and tall windows",
-    contactValue: "fitness-wellness",
   },
   {
     id: "food-hospitality",
@@ -224,21 +184,28 @@ export const industries: readonly Industry[] = [
     icon: "food",
     focus: "commerce",
     anonymous: "A food business",
-    description: "A website for a food business.",
-    contribution: "Developed the full website.",
-    scope: ["Full website development"],
-    services: ["Custom Software Development"],
+    description: "Developed a complete website for a food business to establish its online presence and present its offerings to customers.",
+    capabilities: ["Website development", "Digital presence"],
     relatedProjects: [],
     illustrationAlt: "A plated meal with roasted vegetables and herbs on a restaurant table",
     contactValue: "food-hospitality",
+  },
+  {
+    id: "beauty-skincare",
+    slug: "beauty-skincare",
+    name: label("beauty-skincare"),
+    icon: "beauty",
+    focus: "commerce",
+    anonymous: "A beauty and skincare brand",
+    description: "Worked on e-commerce operations for a skincare brand and the online shopping experience it offers customers.",
+    capabilities: ["E-commerce", "Online retail"],
+    relatedProjects: [],
+    illustrationAlt: "Frosted serum bottle, cream jar and lotion bottle on a stone surface",
+    contactValue: "beauty-skincare",
   },
 ];
 
 /** The business name when its publication is approved, or during local owner review. */
 export function industryBusinessName(industry: Industry) {
   return industry.business && isPublishable(industry.business.disclosure) ? industry.business.name : undefined;
-}
-
-export function hasPendingDisclosure() {
-  return industries.some((industry) => industry.business?.disclosure === "pending");
 }

@@ -1,6 +1,6 @@
 # Portfolio V2 production runbook
 
-The public origin is [mhashamulhaq.vercel.app](https://mhashamulhaq.vercel.app/). Release from `codex/portfolio-v2-release` with a pull request into `main` for the existing Vercel project.
+The public origin is [mhashamulhaq.vercel.app](https://mhashamulhaq.vercel.app/). Release from a dedicated branch based on the latest `origin/main`, with a pull request into `main` for the existing Vercel project. Phase 9.2 used `fix/phase-9-2-final-polish`.
 
 ## Database and contact configuration
 
@@ -18,3 +18,14 @@ The public origin is [mhashamulhaq.vercel.app](https://mhashamulhaq.vercel.app/)
 - Record a prior successful deployment for rollback. Use a staged Production deployment or a protected Preview with branch-scoped, project-matched credentials. The current regular Preview uses a different variable set and validates the frontend only. [Vercel staging and promotion](https://vercel.com/docs/deployments/promoting-a-deployment)
 - Complete the hosted contact check before assigning the live alias. Merge the verified release into `main` and check the alias, deployed commit, public routes and contact diagnostics.
 - If a critical regression occurs, use **Instant Rollback** to restore the prior successful deployment and verify the live alias. Keep the new database and enquiries. [Vercel rollback](https://vercel.com/docs/instant-rollback)
+
+## Phase 9.2 release record
+
+Portfolio V2 is complete with Phase 9.2. The release kept the database, migrations, RLS policies, Resend configuration, environment variables, contact logic, project routes and approved media unchanged. No contact enquiries were submitted.
+
+- Hero: the portrait occupies its own grid cell above the statistics dock. On phones, a leftover tablet `bottom: 130px` offset on the relatively positioned stage had moved the portrait 26 px above the viewport and left 104 px of empty space below it; the stage now follows the document flow.
+- Performance: the portrait lighting mask now uses a 68 KB optimised rendition instead of downloading the 1.97 MB source image on every homepage visit.
+- Testimonials: the five supplied entries remain pending attribution approval, so the homepage shows them as labelled, anonymous feedback summaries without names or quotation marks.
+- Industries: one description, up to three capability tags and one contextual action per industry. The duplicate illustrated business-systems list was removed and the AI disclosure appears once below the index.
+- Motion: scroll reveals complete before the reading area and at the end of the page, use a lighter blur, and skip the blur filter on touch and low-power devices.
+- Verification: whitespace, ESLint, TypeScript and production build checks; Chromium and WebKit screenshots at 14 viewport sizes in both themes; all 17 sitemap routes checked for overflow, heading order, alt text, console errors, internal links and anchors. The repository has no automated test suite.

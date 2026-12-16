@@ -1,4 +1,4 @@
-import { reducedMotionQuery, scrollReveal } from "@/lib/motion";
+import { liteRevealQuery, reducedMotionQuery, scrollReveal } from "@/lib/motion";
 
 export type RevealKind = "heading" | "group";
 
@@ -27,6 +27,7 @@ let listening = false;
 let reduced: MediaQueryList | undefined;
 let layout: ResizeObserver | undefined;
 let stale = true;
+let lite = false;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -44,7 +45,7 @@ function paint(entry: Entry) {
   entry.lift = from.lift * rest;
   style.opacity = String(from.opacity + (1 - from.opacity) * entry.shown);
   style.transform = `translate3d(0, ${entry.lift.toFixed(2)}px, 0)`;
-  style.filter = rest > .01 ? `blur(${(from.blur * rest).toFixed(2)}px)` : "none";
+  if (!lite) style.filter = rest > .01 ? `blur(${(from.blur * rest).toFixed(2)}px)` : "none";
 }
 
 function finish(entry: Entry) {
@@ -67,6 +68,8 @@ function render() {
   frame = undefined;
   if (stale) measure();
   const viewport = innerHeight;
+  // At the end of the page nothing can scroll higher, so everything on screen finishes revealing.
+  const atEnd = scrollY + viewport >= document.documentElement.scrollHeight - 4;
   let moving = false;
 
   for (const entry of entries) {
@@ -74,7 +77,7 @@ function render() {
     const start = (scrollReveal.start - offset) * viewport;
     const end = (scrollReveal.end - offset) * viewport;
     const top = entry.top - scrollY;
-    const target = top + entry.height < 0 ? 1 : clamp((start - top) / (start - end));
+    const target = top + entry.height < 0 || (atEnd && top < viewport) ? 1 : clamp((start - top) / (start - end));
 
     if (target >= 1) {
       finish(entry);
@@ -148,6 +151,7 @@ function stop() {
 export function registerReveals(targets: RevealTarget[]) {
   reduced ??= matchMedia(reducedMotionQuery);
   if (reduced.matches || !targets.length) return () => {};
+  lite = matchMedia(liteRevealQuery).matches || (navigator.hardwareConcurrency ?? 8) <= 4;
 
   const added: Entry[] = [];
   for (const { element, kind = "group", stagger = 0 } of targets) {
