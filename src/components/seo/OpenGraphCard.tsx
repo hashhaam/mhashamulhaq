@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { seoTheme } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -7,7 +9,10 @@ type OpenGraphCardProps = {
   description: string;
 };
 
-export function OpenGraphCard({ eyebrow, title, description }: OpenGraphCardProps) {
+export async function createOpenGraphCard({ eyebrow, title, description }: OpenGraphCardProps) {
+  const logo = await readFile(join(process.cwd(), "public/images/brand/huh-social.png"));
+  const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
+
   return (
     <div
       style={{
@@ -23,14 +28,8 @@ export function OpenGraphCard({ eyebrow, title, description }: OpenGraphCardProp
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 14, color: seoTheme.accent }}>
-        <div
-          style={{
-            width: 10,
-            height: 10,
-            borderRadius: 999,
-            background: seoTheme.accent,
-          }}
-        />
+        {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse embeds the local PNG directly. */}
+        <img src={logoSrc} width={88} height={35.5} alt="" />
         <div style={{ fontSize: 24, letterSpacing: 2, textTransform: "uppercase" }}>{eyebrow}</div>
       </div>
 

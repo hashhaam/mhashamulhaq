@@ -1,21 +1,9 @@
 import Image from "next/image";
 
-type BrandMarkProps = {
-  className?: string;
-  priority?: boolean;
-};
-
-export function BrandMark({ className = "", priority = false }: BrandMarkProps) {
+export function BrandMark({ className = "" }: { className?: string }) {
   return (
-    <Image
-      src="/logo-transparent.png"
-      alt=""
-      width={96}
-      height={96}
-      sizes="96px"
-      priority={priority}
-      aria-hidden="true"
-      className={`shrink-0 object-contain ${className}`}
-    />
+    <span className={`brand-mark ${className}`} aria-hidden="true">
+      <Image src="/images/brand/huh-mark.webp" width={256} height={104} alt="" unoptimized />
+    </span>
   );
 }

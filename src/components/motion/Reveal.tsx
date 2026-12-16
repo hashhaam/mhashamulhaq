@@ -1,57 +1,43 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { registerReveals, type RevealKind } from "@/components/motion/scrollReveal";
 
 type RevealProps = {
   children: ReactNode;
-  /** Stagger offset in seconds, mirroring the mockup's animation-delay steps. */
+  /** Existing caller offsets in seconds, mapped to small scroll-range stagger steps. */
   delay?: number;
   className?: string;
+  /** Kept for existing callers. Every reveal now follows scroll position. */
   mode?: "load" | "inView";
-  /** Keep above-the-fold content paintable while retaining its translate reveal. */
-  critical?: boolean;
+  kind?: RevealKind;
 };
 
-/**
- * Fade + rise on load or when scrolled into view. Staggerable via `delay`.
- * Honors prefers-reduced-motion by rendering content in its final state.
- */
-export function Reveal({
-  children,
-  delay = 0,
-  className,
-  mode = "load",
-  critical = false,
-}: RevealProps) {
-  const reduceMotion = useReducedMotion();
+/** Scroll-linked reveal for a single content group. Server markup is fully visible. */
+export function Reveal({ children, delay = 0, className, kind = "group" }: RevealProps) {
+  const ref = useRef<HTMLDivElement>(null);
 
-  if (reduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
+  useEffect(() => {
+    if (!ref.current) return;
+    return registerReveals([{ element: ref.current, kind, stagger: Math.min(Math.round(delay * 12), 3) }]);
+  }, [delay, kind]);
 
-  if (mode === "inView") {
-    return (
-      <motion.div
-        className={className}
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.7, delay, ease: [0.22, 0.61, 0.36, 1] }}
-      >
-        {children}
-      </motion.div>
-    );
-  }
+  return <div ref={ref} className={className}>{children}</div>;
+}
 
-  return (
-    <motion.div
-      className={className}
-      initial={{ opacity: critical ? 1 : 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay, ease: [0.22, 0.61, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
+/** Scroll-link every `[data-reveal]` descendant. Use around server-rendered sections. */
+export function RevealScope({ children, className }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    return registerReveals([...root.querySelectorAll<HTMLElement>("[data-reveal]")].map((element) => ({
+      element,
+      kind: element.dataset.reveal === "heading" ? "heading" : "group",
+      stagger: Math.min(Number(element.dataset.stagger || 0), 3),
+    })));
+  }, []);
+
+  return <div ref={ref} className={className}>{children}</div>;
 }

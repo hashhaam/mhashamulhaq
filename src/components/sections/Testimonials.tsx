@@ -1,43 +1,47 @@
-import { Quote } from "lucide-react";
-import { Reveal } from "@/components/motion/Reveal";
-import { Button } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
-import { Section } from "@/components/ui/Section";
-import { site } from "@/lib/site";
+import Link from "next/link";
+import { HomeHeading } from "@/components/sections/HomeElements";
+import { TestimonialCarousel } from "@/components/sections/TestimonialCarousel";
+import { testimonialContent, testimonials } from "@/lib/data/homepage";
+import { getProjectBySlug } from "@/lib/data/projects";
+import { isLocalReview } from "@/lib/review";
 
 export function Testimonials() {
-  const { testimonials } = site.home;
+  // Production renders approved entries only. `next dev` shows pending drafts for owner review (see lib/review.ts).
+  const draftReview = isLocalReview();
+  const entries = testimonials.filter((entry) =>
+    entry.publicationStatus === "approved" || (draftReview && entry.publicationStatus === "pending")
+  );
+  if (entries.length === 0) return null;
 
   return (
-    <Section aria-label={testimonials.eyebrow} className="border-y border-line bg-bg-2">
-      <Container>
-        <Reveal mode="inView">
-          <div className="grid gap-8 rounded-card border border-line bg-card p-6 sm:p-9 md:grid-cols-[0.7fr_1.3fr] md:gap-14">
-            <div>
-              <p className="mb-3 font-mono text-[12px] tracking-[0.08em] text-accent-text">
-                {testimonials.eyebrow}
-              </p>
-              <h2 className="font-display text-[clamp(30px,4vw,44px)] font-semibold leading-[1.08] tracking-[-0.03em]">
-                {testimonials.title}
-              </h2>
-            </div>
-            <div className="self-end border-l border-line pl-6 sm:pl-8">
-              <Quote className="h-6 w-6 text-accent-text" aria-hidden="true" />
-              <p className="mt-5 max-w-2xl text-[17px] leading-8 text-muted">
-                {testimonials.placeholder}
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-4">
-                <span className="font-mono text-[11px] tracking-[0.06em] text-dim">
-                  {testimonials.label}
-                </span>
-                <Button href={testimonials.cta.href} variant="ghost">
-                  {testimonials.cta.label} <span aria-hidden="true">{"→"}</span>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      </Container>
-    </Section>
+    <section id="testimonials" className="section testimonials-section" aria-labelledby="testimonials-title">
+      <div className="site-frame">
+        <TestimonialCarousel
+          heading={<HomeHeading id="testimonials-title" title={testimonialContent.heading} />}
+          headingId="testimonials-title"
+          slides={entries.map((item) => {
+            const project = item.projectSlug ? getProjectBySlug(item.projectSlug) : undefined;
+            return {
+              author: item.clientName,
+              card: (
+                <figure className="testimonial frost">
+                  <blockquote>
+                    <span className="testimonial-quote-mark" aria-hidden="true">“</span>
+                    <p>{item.text}</p>
+                  </blockquote>
+                  <figcaption>
+                    <strong>{item.clientName}</strong>
+                    <span>{item.designation}, {item.company}</span>
+                    {item.location && <span>{item.location}</span>}
+                    {project ? <Link href={`/projects/${project.slug}`}>{project.title}</Link>
+                      : item.projectName && <span>{item.projectName}</span>}
+                  </figcaption>
+                </figure>
+              ),
+            };
+          })}
+        />
+      </div>
+    </section>
   );
 }

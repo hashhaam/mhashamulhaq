@@ -1,4 +1,3 @@
-import { Reveal } from "@/components/motion/Reveal";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import type { Project } from "@/lib/data/projects";
 
@@ -9,12 +8,12 @@ type ProjectsGridProps = {
 
 export function ProjectsGrid({ projects, priorityFirst = false }: ProjectsGridProps) {
   return (
-    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+    <ol className="project-grid">
       {projects.map((project, index) => (
-        <Reveal key={project.slug} mode="inView" delay={(index % 3) * 0.08} className="h-full">
-          <ProjectCard project={project} priority={priorityFirst && index === 0} />
-        </Reveal>
+        <li key={project.slug} data-reveal="group" data-stagger={index % 3}>
+          <ProjectCard project={project} index={index} priority={priorityFirst && index === 0} />
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }
